@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalle Studio — Catálogo Streetwear</title>
+  <style>
+    :root {
+      --bg: #0b0c0e;
+      --card: #131518;
+      --card-hover: #181b20;
+      --border: #22262d;
+      --accent: #a6f22e;
+      --accent-dark: #85c71d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --badge-bg: rgba(16, 185, 129, 0.14);
+      --badge-text: #34d399;
+      --sold-bg: rgba(239, 68, 68, 0.14);
+      --sold-text: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 12, 14, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #0b0c0e;
+      font-weight: 900;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-info h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      line-height: 1.1;
+    }
+
+    .brand-info span {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      max-width: 440px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: #14171c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px 10px 38px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+    }
+
+    .btn-copy {
+      background: #171a20;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+
+    .btn-copy:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .filters-bar {
+      max-width: 1200px;
+      margin: 20px auto 0;
+      padding: 0 24px;
+    }
+
+    .filters-inner {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: #191c22;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0b0c0e;
+      border-color: var(--accent);
+    }
+
+    .filter-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .checkbox-label input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .count-pill {
+      background: #191c22;
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 24px auto 0;
+      padding: 0 24px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s, background 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: #343a44;
+      background: var(--card-hover);
+    }
+
+    .card-media {
+      position: relative;
+      height: 310px;
+      background-color: #0e1013;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 26px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .placeholder-frame {
+      width: 82%;
+      height: 70%;
+      border: 1px dashed rgba(166, 242, 46, 0.28);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      background: radial-gradient(circle, rgba(166, 242, 46, 0.06) 0%, transparent 70%);
+    }
+
+    .placeholder-cat {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .placeholder-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .badge-status {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid rgba(52, 211, 153, 0.25);
+      z-index: 2;
+    }
+
+    .badge-status.sold {
+      background: var(--sold-bg);
+      color: var(--sold-text);
+      border-color: rgba(248, 113, 113, 0.25);
+    }
+
+    .media-footer {
+      position: absolute;
+      bottom: 10px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      pointer-events: none;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .media-footer .brand-tag {
+      color: #d1d5db;
+      letter-spacing: 0.6px;
+    }
+
+    .media-footer .price-tag {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .card-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .card-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-cat {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .card-price {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 2px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #14171c;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 520px;
+      width: 100%;
+      overflow: hidden;
+      animation: pop 0.18s ease-out;
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-media {
+      position: relative;
+      height: 320px;
+      background: #0e1013;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(15, 17, 21, 0.85);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .modal-price {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .btn-whatsapp {
+      margin-top: 8px;
+      width: 100%;
+      background: #25D366;
+      color: #07190e;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      transition: filter 0.2s;
+    }
+
+    .btn-whatsapp:hover {
+      filter: brightness(1.07);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--muted);
+      grid-column: 1 / -1;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--accent);
+      color: #0b0c0e;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">KS</div>
+        <div class="brand-info">
+          <h1>KALLE STUDIO</h1>
+          <span>DROP URBANO</span>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Buscar camisa oversize, mono, color..." />
+      </div>
+
+      <button class="btn-copy" id="copyLinkBtn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        Copiar enlace
+      </button>
+    </div>
+  </header>
+
+  <section class="filters-bar">
+    <div class="filters-inner">
+      <div class="tabs" id="categoryTabs">
+        <button class="tab-btn active" data-cat="Todas">Todas</button>
+        <button class="tab-btn" data-cat="Camisas Oversize">Camisas Oversize</button>
+        <button class="tab-btn" data-cat="Monos T/U">Monos T/U</button>
+      </div>
+
+      <div class="filter-right">
+        <label class="checkbox-label">
+          <input type="checkbox" id="onlyAvailable" />
+          Solo disponibles
+        </label>
+        <span class="count-pill" id="countPill">Mostrando 6 de 6 prendas</span>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <div class="grid" id="catalogGrid"></div>
+  </main>
+
+  <div class="modal-backdrop" id="itemModal">
+    <div class="modal">
+      <div class="modal-media" id="modalMedia"></div>
+      <div class="modal-content">
+        <span class="card-cat" id="modalCategory"></span>
+        <div class="modal-header-row">
+          <h2 class="modal-title" id="modalTitle"></h2>
+          <span class="modal-price" id="modalPrice"></span>
+        </div>
+        <p class="modal-desc" id="modalDesc"></p>
+        <a class="btn-whatsapp" id="modalWhatsapp" href="#" target="_blank" rel="noopener">
+          Pedir por WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Enlace copiado</div>
+
+  <script>
+    const WHATSAPP_NUMBER = "584125812927";
+
+    const PRENDAS = [
+      {
+        id: 1,
+        categoria: "Camisas Oversize",
+        tituloCorto: "'NARCISSIST' & 'JUNGLE'",
+        nombre: "Camisa Oversize 'NARCISSIST' & 'JUNGLE'",
+        precio: "15$bcv",
+        disponible: true,
+        imagen: "camisa1.jpeg",
+        descripcion: "Talla Oversize. Camisas de corte ancho con estampados urbanos NARCISSIST y Jungle."
+      },
+      {
+        id: 2,
+        categoria: "Camisas Oversize",
+        tituloCorto: "'SMOKING TIME'",
+        nombre: "Camisa Oversize 'Smoking Time'",
+        precio: "15$bcv",
+        disponible: true,
+        imagen: "camisa2.jpeg",
+        descripcion: "Talla Oversize. Camisa blanca con gráfico central en fucsia y estilo callejero."
+      },
+      {
+        id: 3,
+        categoria: "Camisas Oversize",
+        tituloCorto: "'BEAST AHE' & 'BESTLEA'",
+        nombre: "Camisa Oversize 'BEAST AHE' & 'BESTLEA'",
+        precio: "15$bcv",
+        disponible: true,
+        imagen: "camisa3.jpeg",
+        descripcion: "Talla Oversize. Camisas azul marino y marrón con estampados gráficos en el frente."
+      },
+      {
+        id: 4,
+        categoria: "Monos T/U",
+        tituloCorto: "MONO CARGO URBANO",
+        nombre: "Mono Cargo Urbano Kalle",
+        precio: "20$bcv",
+        disponible: true,
+        imagen: "mono1.jpeg",
+        descripcion: "Mono T/U de corte holgado con bolsillos laterales y ajuste cómodo para uso diario."
+      },
+      {
+        id: 5,
+        categoria: "Monos T/U",
+        tituloCorto: "MONO JOGGER STREET",
+        nombre: "Mono Jogger Street Negro",
+        precio: "20$bcv",
+        disponible: true,
+        imagen: "mono2.jpeg",
+        descripcion: "Mono T/U confeccionado en tela suave de alto gramaje con acabado minimalista."
+      },
+      {
+        id: 6,
+        categoria: "Monos T/U",
+        tituloCorto: "MONO WIDE FIT",
+        nombre: "Mono Wide Fit Gris",
+        precio: "20$bcv",
+        disponible: true,
+        imagen: "mono3.jpeg",
+        descripcion: "Mono T/U de caída recta estilo streetwear."
+      }
+    ];
+
+    let currentCat = "Todas";
+    let searchTerm = "";
+    let onlyAvail = false;
+
+    const grid = document.getElementById("catalogGrid");
+    const countPill = document.getElementById("countPill");
+    const modal = document.getElementById("itemModal");
+
+    function renderCatalog() {
+      const filtradas = PRENDAS.filter((p) => {
+        const matchCat = currentCat === "Todas" || p.categoria === currentCat;
+        const matchAvail = !onlyAvail || p.disponible;
+        const q = searchTerm.toLowerCase();
+        const matchText =
+          p.nombre.toLowerCase().includes(q) ||
+          p.categoria.toLowerCase().includes(q) ||
+          p.descripcion.toLowerCase().includes(q);
+        return matchCat && matchAvail && matchText;
+      });
+
+      countPill.textContent = `Mostrando ${filtradas.length} de ${PRENDAS.length} prendas`;
+
+      if (filtradas.length === 0) {
+        grid.innerHTML = `<div class="empty-state">No se encontraron prendas con ese filtro.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtradas
+        .map(
+          (p) => `
+          <article class="card" onclick="openModal(${p.id})">
+            <div class="card-media" id="media-${p.id}">
+              <span class="badge-status ${p.disponible ? "" : "sold"}">
+                ${p.disponible ? "Disponible" : "Agotado"}
+              </span>
+              <img
+                src="${p.imagen}"
+                alt="${p.nombre}"
+                onerror="this.style.display='none'; document.getElementById('ph-${p.id}').style.display='flex';"
+              />
+              <div class="placeholder-frame" id="ph-${p.id}" style="display:none;">
+                <span class="placeholder-cat">${p.categoria}</span>
+                <span class="placeholder-title">${p.tituloCorto}</span>
+              </div>
+              <div class="media-footer">
+                <span class="brand-tag">KALLE STUDIO</span>
+                <span class="price-tag">${p.precio}</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-top-row">
+                <span class="card-cat">${p.categoria}</span>
+                <span class="card-price">${p.precio}</span>
+              </div>
+              <h3 class="card-title">${p.nombre}</h3>
+              <p class="card-desc">${p.descripcion}</p>
+            </div>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    function openModal(id) {
+      const p = PRENDAS.find((item) => item.id === id);
+      if (!p) return;
+
+      const modalMedia = document.getElementById("modalMedia");
+      modalMedia.innerHTML = `
+        <button class="modal-close" type="button" onclick="closeModal()">&times;</button>
+        <img
+          src="${p.imagen}"
+          alt="${p.nombre}"
+          onerror="this.style.display='none'; document.getElementById('modal-ph').style.display='flex';"
+        />
+        <div class="placeholder-frame" id="modal-ph" style="display:none;">
+          <span class="placeholder-cat">${p.categoria}</span>
+          <span class="placeholder-title">${p.tituloCorto}</span>
+        </div>
+      `;
+
+      document.getElementById("modalCategory").textContent = p.categoria;
+      document.getElementById("modalTitle").textContent = p.nombre;
+      document.getElementById("modalPrice").textContent = p.precio;
+      document.getElementById("modalDesc").textContent = p.descripcion;
+
+      const mensaje = encodeURIComponent(
+        `Hola Kalle Studio, me interesa: ${p.nombre} (${p.precio}). ¿Está disponible?`
+      );
+      document.getElementById("modalWhatsapp").href = `https://wa.me/${WHATSAPP_NUMBER}?text=${mensaje}`;
+
+      modal.classList.add("open");
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+    }
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCat = btn.dataset.cat;
+        renderCatalog();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      searchTerm = e.target.value;
+      renderCatalog();
+    });
+
+    document.getElementById("onlyAvailable").addEventListener("change", (e) => {
+      onlyAvail = e.target.checked;
+      renderCatalog();
+    });
+
+    document.getElementById("copyLinkBtn").addEventListener("click", () => {
+      navigator.clipboard.writeText(window.location.href);
+      const toast = document.getElementById("toast");
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    });
+
+    renderCatalog();
+  </script>
+</body>
+</html>

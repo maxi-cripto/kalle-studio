@@ -31,7 +31,7 @@
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 48px;
+      padding-bottom: 64px;
     }
 
     header {
@@ -221,6 +221,28 @@
       padding: 0 24px;
     }
 
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 36px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header h2 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .section-header span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
@@ -270,7 +292,7 @@
     .placeholder-frame {
       width: 82%;
       height: 70%;
-      border: 1px dashed rgba(166, 242, 46, 0.28);
+      border: 1px dashed rgba(166, 242, 46, 0.35);
       border-radius: 10px;
       display: flex;
       flex-direction: column;
@@ -278,7 +300,7 @@
       justify-content: center;
       text-align: center;
       padding: 16px;
-      background: radial-gradient(circle, rgba(166, 242, 46, 0.06) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(166, 242, 46, 0.08) 0%, transparent 70%);
     }
 
     .placeholder-cat {
@@ -560,7 +582,7 @@
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <input type="text" id="searchInput" placeholder="Buscar camisa oversize, mono, hoodie, chemise..." />
+        <input type="text" id="searchInput" placeholder="Buscar camisa oversize, mono, hoodie, chemise, gorra..." />
       </div>
 
       <button class="btn-copy" id="copyLinkBtn" type="button">
@@ -581,6 +603,7 @@
         <button class="tab-btn" data-cat="Monos T/U">Monos T/U</button>
         <button class="tab-btn" data-cat="Zipper Hoodies">Zipper Hoodies</button>
         <button class="tab-btn" data-cat="Chemise Texturizada">Chemise Texturizada</button>
+        <button class="tab-btn" data-cat="Gorras">Gorras</button>
       </div>
 
       <div class="filter-right">
@@ -588,13 +611,27 @@
           <input type="checkbox" id="onlyAvailable" />
           Solo disponibles
         </label>
-        <span class="count-pill" id="countPill">Mostrando 22 de 22 prendas</span>
+        <span class="count-pill" id="countPill">Mostrando 25 de 25 piezas</span>
       </div>
     </div>
   </section>
 
   <main>
-    <div class="grid" id="catalogGrid"></div>
+    <div id="ropaSection">
+      <div class="section-header" id="ropaHeader">
+        <h2>Ropa / Drop Urbano</h2>
+        <span>Camisas, monos, hoodies y chemises</span>
+      </div>
+      <div class="grid" id="catalogGrid"></div>
+    </div>
+
+    <section id="gorrasSection">
+      <div class="section-header">
+        <h2>Gorras Personalizadas</h2>
+        <span>Espacios listos para subir tus fotos, precios y diseños</span>
+      </div>
+      <div class="grid" id="capsGrid"></div>
+    </section>
   </main>
 
   <div class="modal-backdrop" id="itemModal">
@@ -862,6 +899,39 @@
         disponible: true,
         imagen: "WhatsApp Image 2026-12-15 at 3.06.55 PM.jpeg",
         descripcion: "Chemise texturizada vinotinto. Pieza urbana del drop de Kalle Studio."
+      },
+      {
+        id: 101,
+        categoria: "Gorras",
+        tituloCorto: "GORRA PERSONALIZADA 1",
+        nombre: "Gorra Personalizada 1",
+        precio: "Por definir",
+        tallas: "Ajustable",
+        disponible: true,
+        imagen: "",
+        descripcion: "Espacio listo para tu gorra personalizada. Sube su foto y edita precio/diseño."
+      },
+      {
+        id: 102,
+        categoria: "Gorras",
+        tituloCorto: "GORRA PERSONALIZADA 2",
+        nombre: "Gorra Personalizada 2",
+        precio: "Por definir",
+        tallas: "Ajustable",
+        disponible: true,
+        imagen: "",
+        descripcion: "Espacio listo para tu gorra personalizada. Sube su foto y edita precio/diseño."
+      },
+      {
+        id: 103,
+        categoria: "Gorras",
+        tituloCorto: "GORRA PERSONALIZADA 3",
+        nombre: "Gorra Personalizada 3",
+        precio: "Por definir",
+        tallas: "Ajustable",
+        disponible: true,
+        imagen: "",
+        descripcion: "Espacio listo para tu gorra personalizada. Sube su foto y edita precio/diseño."
       }
     ];
 
@@ -869,80 +939,107 @@
     let searchTerm = "";
     let onlyAvail = false;
 
+    const ropaSection = document.getElementById("ropaSection");
+    const gorrasSection = document.getElementById("gorrasSection");
     const grid = document.getElementById("catalogGrid");
+    const capsGrid = document.getElementById("capsGrid");
     const countPill = document.getElementById("countPill");
     const modal = document.getElementById("itemModal");
 
-    function renderCatalog() {
-      const filtradas = PRENDAS.filter((p) => {
-        const matchCat = currentCat === "Todas" || p.categoria === currentCat;
-        const matchAvail = !onlyAvail || p.disponible;
-        const q = searchTerm.toLowerCase();
-        const matchText =
-          p.nombre.toLowerCase().includes(q) ||
-          p.categoria.toLowerCase().includes(q) ||
-          p.descripcion.toLowerCase().includes(q) ||
-          p.tallas.toLowerCase().includes(q);
-        return matchCat && matchAvail && matchText;
-      });
-
-      countPill.textContent = `Mostrando ${filtradas.length} de ${PRENDAS.length} prendas`;
-
-      if (filtradas.length === 0) {
-        grid.innerHTML = `<div class="empty-state">No se encontraron prendas con ese filtro.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtradas
-        .map(
-          (p) => `
-          <article class="card" onclick="openModal(${p.id})">
-            <div class="card-media" id="media-${p.id}">
-              <span class="badge-status ${p.disponible ? "" : "sold"}">
-                ${p.disponible ? "Disponible" : "Agotado"}
-              </span>
+    function renderCard(p) {
+      const hasImg = Boolean(p.imagen);
+      return `
+        <article class="card" onclick="openModal(${p.id})">
+          <div class="card-media" id="media-${p.id}">
+            <span class="badge-status ${p.disponible ? "" : "sold"}">
+              ${p.disponible ? "Disponible" : "Agotado"}
+            </span>
+            ${hasImg ? `
               <img
                 src="${p.imagen}"
                 alt="${p.nombre}"
                 onerror="this.style.display='none'; document.getElementById('ph-${p.id}').style.display='flex';"
               />
-              <div class="placeholder-frame" id="ph-${p.id}" style="display:none;">
-                <span class="placeholder-cat">${p.categoria}</span>
-                <span class="placeholder-title">${p.tituloCorto}</span>
-              </div>
-              <div class="media-footer">
-                <span class="brand-tag">KALLE STUDIO</span>
-                <span class="price-tag">${p.precio}</span>
-              </div>
+            ` : ""}
+            <div class="placeholder-frame" id="ph-${p.id}" style="display:${hasImg ? "none" : "flex"};">
+              <span class="placeholder-cat">${p.categoria}</span>
+              <span class="placeholder-title">${p.tituloCorto}</span>
             </div>
-            <div class="card-body">
-              <div class="card-top-row">
-                <span class="card-cat">${p.categoria}</span>
-                <span class="card-price">${p.precio}</span>
-              </div>
-              <h3 class="card-title">${p.nombre}</h3>
-              <p class="card-desc">${p.descripcion}</p>
-              ${p.tallas ? `<div class="card-sizes">Tallas: ${p.tallas}</div>` : ""}
+            <div class="media-footer">
+              <span class="brand-tag">KALLE STUDIO</span>
+              <span class="price-tag">${p.precio}</span>
             </div>
-          </article>
-        `
-        )
-        .join("");
+          </div>
+          <div class="card-body">
+            <div class="card-top-row">
+              <span class="card-cat">${p.categoria}</span>
+              <span class="card-price">${p.precio}</span>
+            </div>
+            <h3 class="card-title">${p.nombre}</h3>
+            <p class="card-desc">${p.descripcion}</p>
+            ${p.tallas ? `<div class="card-sizes">Tallas: ${p.tallas}</div>` : ""}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderCatalog() {
+      const q = searchTerm.toLowerCase();
+      const matchesFilter = (p) => {
+        const matchAvail = !onlyAvail || p.disponible;
+        const matchText =
+          p.nombre.toLowerCase().includes(q) ||
+          p.categoria.toLowerCase().includes(q) ||
+          p.descripcion.toLowerCase().includes(q) ||
+          p.tallas.toLowerCase().includes(q);
+        return matchAvail && matchText;
+      };
+
+      const ropaItems = PRENDAS.filter((p) => p.categoria !== "Gorras" && matchesFilter(p));
+      const gorrasItems = PRENDAS.filter((p) => p.categoria === "Gorras" && matchesFilter(p));
+
+      const showRopa = currentCat === "Todas" || currentCat !== "Gorras";
+      const showGorras = currentCat === "Todas" || currentCat === "Gorras";
+
+      const ropaFiltrada = currentCat === "Todas"
+        ? ropaItems
+        : ropaItems.filter((p) => p.categoria === currentCat);
+
+      ropaSection.style.display = showRopa ? "block" : "none";
+      gorrasSection.style.display = showGorras ? "block" : "none";
+
+      if (showRopa) {
+        grid.innerHTML = ropaFiltrada.length
+          ? ropaFiltrada.map(renderCard).join("")
+          : `<div class="empty-state">No se encontraron prendas con ese filtro.</div>`;
+      }
+
+      if (showGorras) {
+        capsGrid.innerHTML = gorrasItems.length
+          ? gorrasItems.map(renderCard).join("")
+          : `<div class="empty-state">No se encontraron gorras con ese filtro.</div>`;
+      }
+
+      const totalMostradas = (showRopa ? ropaFiltrada.length : 0) + (showGorras ? gorrasItems.length : 0);
+      countPill.textContent = `Mostrando ${totalMostradas} de ${PRENDAS.length} piezas`;
     }
 
     function openModal(id) {
       const p = PRENDAS.find((item) => item.id === id);
       if (!p) return;
 
+      const hasImg = Boolean(p.imagen);
       const modalMedia = document.getElementById("modalMedia");
       modalMedia.innerHTML = `
         <button class="modal-close" type="button" onclick="closeModal()">&times;</button>
-        <img
-          src="${p.imagen}"
-          alt="${p.nombre}"
-          onerror="this.style.display='none'; document.getElementById('modal-ph').style.display='flex';"
-        />
-        <div class="placeholder-frame" id="modal-ph" style="display:none;">
+        ${hasImg ? `
+          <img
+            src="${p.imagen}"
+            alt="${p.nombre}"
+            onerror="this.style.display='none'; document.getElementById('modal-ph').style.display='flex';"
+          />
+        ` : ""}
+        <div class="placeholder-frame" id="modal-ph" style="display:${hasImg ? "none" : "flex"};">
           <span class="placeholder-cat">${p.categoria}</span>
           <span class="placeholder-title">${p.tituloCorto}</span>
         </div>

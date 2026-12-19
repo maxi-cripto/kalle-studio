@@ -6,18 +6,18 @@
   <title>Kalle Studio — Catálogo Streetwear</title>
   <style>
     :root {
-      --bg: #0b0c0e;
-      --card: #131518;
-      --card-hover: #181b20;
-      --border: #22262d;
-      --accent: #a6f22e;
-      --accent-dark: #85c71d;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --badge-bg: rgba(16, 185, 129, 0.14);
-      --badge-text: #34d399;
-      --sold-bg: rgba(239, 68, 68, 0.14);
-      --sold-text: #f87171;
+      --bg: #0b0812;
+      --card: rgba(22, 16, 36, 0.84);
+      --card-hover: rgba(33, 24, 54, 0.92);
+      --border: rgba(168, 85, 247, 0.28);
+      --accent: #c084fc;
+      --accent-dark: #9333ea;
+      --text: #f5f3ff;
+      --muted: #c4b5fd;
+      --badge-bg: rgba(168, 85, 247, 0.18);
+      --badge-text: #e9d5ff;
+      --sold-bg: rgba(239, 68, 68, 0.16);
+      --sold-text: #fca5a5;
     }
 
     * {
@@ -28,7 +28,7 @@
     }
 
     body {
-      background-color: var(--bg);
+      background-color: transparent;
       color: var(--text);
       min-height: 100vh;
       padding-bottom: 64px;
@@ -38,7 +38,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(11, 12, 14, 0.92);
+      background: rgba(13, 9, 22, 0.72);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 14px 24px;
@@ -562,54 +562,70 @@
 
     .toast.show {
       opacity: 1;
-    }.bg-aura {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-  background: var(--bg);
-}
+    }
 
-.bg-aura::before,
-.bg-aura::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(45px);
-}
+    /* Fondo animado morado + negro suave en toda la página */
+    .bg-aura {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 18% 18%, rgba(147, 51, 234, 0.34), transparent 48%),
+        radial-gradient(circle at 82% 28%, rgba(192, 132, 252, 0.26), transparent 52%),
+        radial-gradient(circle at 50% 85%, rgba(88, 28, 135, 0.42), transparent 58%),
+        linear-gradient(160deg, #090610 0%, #140b24 50%, #08060d 100%);
+    }
 
-.bg-aura::before {
-  width: 70vmax;
-  height: 70vmax;
-  top: -22vmax;
-  left: -18vmax;
-  background: radial-gradient(circle, rgba(166, 242, 46, 0.10) 0%, transparent 65%);
-  animation: auraA 18s ease-in-out infinite alternate;
-}
+    .bg-aura::before,
+    .bg-aura::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(65px);
+      will-change: transform;
+    }
 
-.bg-aura::after {
-  width: 60vmax;
-  height: 60vmax;
-  bottom: -22vmax;
-  right: -18vmax;
-  background: radial-gradient(circle, rgba(52, 211, 153, 0.07) 0%, transparent 65%);
-  animation: auraB 22s ease-in-out infinite alternate;
-}
+    .bg-aura::before {
+      width: 85vmax;
+      height: 85vmax;
+      top: -25vmax;
+      left: -20vmax;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.34) 0%, rgba(88, 28, 135, 0.14) 45%, transparent 70%);
+      animation: auraPurpleA 14s ease-in-out infinite alternate;
+    }
 
-@keyframes auraA {
-  0%   { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(10vw, 7vh, 0); }
-}
+    .bg-aura::after {
+      width: 80vmax;
+      height: 80vmax;
+      bottom: -30vmax;
+      right: -20vmax;
+      background: radial-gradient(circle, rgba(192, 132, 252, 0.28) 0%, rgba(59, 7, 100, 0.16) 48%, transparent 72%);
+      animation: auraPurpleB 18s ease-in-out infinite alternate;
+    }
 
-@keyframes auraB {
-  0%   { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-9vw, -8vh, 0); }
-}
+    @keyframes auraPurpleA {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(14vw, 10vh, 0) scale(1.12); }
+    }
+
+    @keyframes auraPurpleB {
+      0%   { transform: translate3d(0, 0, 0) scale(1.05); }
+      100% { transform: translate3d(-14vw, -12vh, 0) scale(0.94); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bg-aura::before,
+      .bg-aura::after {
+        animation: none;
+      }
+    }
   </style>
 </head>
 <body>
-<div class="bg-aura" aria-hidden="true"></div>
+  <div class="bg-aura" aria-hidden="true"></div>
+
   <header>
     <div class="header-inner">
       <div class="brand">

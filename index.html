@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg: #0b0812;
-      --card: rgba(22, 16, 36, 0.84);
-      --card-hover: rgba(33, 24, 54, 0.92);
+      --card: #12141a;
+      --card-hover: #181b23;
       --border: rgba(168, 85, 247, 0.28);
       --accent: #c084fc;
       --accent-dark: #9333ea;
@@ -28,7 +28,7 @@
     }
 
     body {
-      background-color: transparent;
+      background-color: #090a0f;
       color: var(--text);
       min-height: 100vh;
       padding-bottom: 64px;
@@ -38,7 +38,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(13, 9, 22, 0.72);
+      background: rgba(11, 12, 16, 0.96);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 14px 24px;
@@ -564,67 +564,76 @@
       opacity: 1;
     }
 
-    /* Fondo animado morado + negro suave en toda la página */
-    .bg-aura {
+    /* Franjas laterales con La noche estrellada (sin tapar fotos ni bloquear clics) */
+    .side-starry {
       position: fixed;
       inset: 0;
-      z-index: -1;
+      z-index: 0;
       pointer-events: none;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 18% 18%, rgba(147, 51, 234, 0.34), transparent 48%),
-        radial-gradient(circle at 82% 28%, rgba(192, 132, 252, 0.26), transparent 52%),
-        radial-gradient(circle at 50% 85%, rgba(88, 28, 135, 0.42), transparent 58%),
-        linear-gradient(160deg, #090610 0%, #140b24 50%, #08060d 100%);
+      display: flex;
+      justify-content: space-between;
+      background: #090a0f;
     }
 
-    .bg-aura::before,
-    .bg-aura::after {
+    header, .filters-bar, main {
+      position: relative;
+      z-index: 1;
+    }
+
+    .side-starry__panel {
+      width: clamp(64px, 16vw, 260px);
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .side-starry__panel::before {
       content: "";
       position: absolute;
-      border-radius: 50%;
-      filter: blur(65px);
+      inset: -12%;
+      background: url("noche-estrellada.jpeg") center / cover no-repeat;
+      animation: starryDrift 26s ease-in-out infinite alternate;
       will-change: transform;
     }
 
-    .bg-aura::before {
-      width: 85vmax;
-      height: 85vmax;
-      top: -25vmax;
-      left: -20vmax;
-      background: radial-gradient(circle, rgba(168, 85, 247, 0.34) 0%, rgba(88, 28, 135, 0.14) 45%, transparent 70%);
-      animation: auraPurpleA 14s ease-in-out infinite alternate;
+    .side-starry__panel--left::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, rgba(9, 10, 15, 0.22), rgba(9, 10, 15, 0.85));
     }
 
-    .bg-aura::after {
-      width: 80vmax;
-      height: 80vmax;
-      bottom: -30vmax;
-      right: -20vmax;
-      background: radial-gradient(circle, rgba(192, 132, 252, 0.28) 0%, rgba(59, 7, 100, 0.16) 48%, transparent 72%);
-      animation: auraPurpleB 18s ease-in-out infinite alternate;
+    .side-starry__panel--right::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to left, rgba(9, 10, 15, 0.22), rgba(9, 10, 15, 0.85));
     }
 
-    @keyframes auraPurpleA {
-      0%   { transform: translate3d(0, 0, 0) scale(1); }
-      100% { transform: translate3d(14vw, 10vh, 0) scale(1.12); }
+    @keyframes starryDrift {
+      0%   { transform: translate3d(0, 0, 0) scale(1.04); }
+      100% { transform: translate3d(-2%, 2%, 0) scale(1.12); }
     }
 
-    @keyframes auraPurpleB {
-      0%   { transform: translate3d(0, 0, 0) scale(1.05); }
-      100% { transform: translate3d(-14vw, -12vh, 0) scale(0.94); }
+    @media (max-width: 900px) {
+      .side-starry {
+        display: none;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .bg-aura::before,
-      .bg-aura::after {
+      .side-starry__panel::before {
         animation: none;
       }
     }
   </style>
 </head>
 <body>
-  <div class="bg-aura" aria-hidden="true"></div>
+  <div class="side-starry" aria-hidden="true">
+    <div class="side-starry__panel side-starry__panel--left"></div>
+    <div class="side-starry__panel side-starry__panel--right"></div>
+  </div>
 
   <header>
     <div class="header-inner">
